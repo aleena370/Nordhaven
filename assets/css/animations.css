@@ -1,0 +1,234 @@
+/* =====================================================================
+   NORDHAVEN - assets/css/animations.css
+   Motion layer. Load it AFTER style.css (and product.css / bag.css / auth.css).
+   - Only transform and opacity are animated (GPU-composited), apart from two
+     tiny hover box-shadows noted below.
+   - Colours come from your tokens: --bg --surface --ink --accent --accent-ink.
+   - Everything that moves lives inside prefers-reduced-motion: no-preference.
+   - Nothing is hidden by CSS alone: scroll-reveal elements only become
+     invisible after animations.js tags them with .reveal, so without JS the
+     page is fully visible.
+   ===================================================================== */
+
+:root {
+  --ease-out:    cubic-bezier(.22, .8, .24, 1);      /* smooth deceleration */
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);    /* small overshoot, "tactile" */
+}
+
+/* ---------- Scroll progress bar (element is created by animations.js) ---------- */
+.scroll-progress {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 120;
+  height: 3px;
+  background: var(--accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 55%, transparent);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s ease;           /* transform is set per frame by JS, never transitioned */
+}
+
+/* ---------- Hero: ambient light (static glow by default; drifts below) ---------- */
+.hero { position: relative; overflow: hidden; isolation: isolate; }
+.hero-inner { position: relative; z-index: 1; }
+
+.hero::before,
+.hero::after {
+  content: ''; position: absolute; z-index: -1;
+  border-radius: 50%; pointer-events: none;
+}
+.hero::before {
+  width: 60vmax; height: 60vmax; top: -32vmax; right: -16vmax;
+  background: radial-gradient(circle at center, color-mix(in srgb, var(--accent) 24%, transparent), transparent 62%);
+}
+.hero::after {
+  width: 46vmax; height: 46vmax; bottom: -28vmax; left: -12vmax;
+  background: radial-gradient(circle at center, color-mix(in srgb, var(--surface) 75%, transparent), transparent 66%);
+}
+
+/* =====================================================================
+   MOTION (skipped entirely for visitors who ask for reduced motion)
+   ===================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+
+  /* ---------- Keyframes ---------- */
+  @keyframes nh-rise {
+    from { opacity: 0; transform: translate3d(0, 26px, 0); }
+    to   { opacity: 1; transform: none; }
+  }
+  @keyframes nh-reveal {
+    from { opacity: 0; transform: translate3d(0, 34px, 0) scale(.98); }
+    to   { opacity: 1; transform: none; }
+  }
+  @keyframes nh-fade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes nh-drift-a {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to   { transform: translate3d(-9vmax, 7vmax, 0) scale(1.16); }
+  }
+  @keyframes nh-drift-b {
+    from { transform: translate3d(0, 0, 0) scale(1.05); }
+    to   { transform: translate3d(8vmax, -6vmax, 0) scale(.92); }
+  }
+  @keyframes nh-bump {
+    0%   { transform: scale(1); }
+    35%  { transform: scale(1.6); }
+    65%  { transform: scale(.9); }
+    100% { transform: scale(1); }
+  }
+  @keyframes nh-ring {
+    from { transform: scale(1);   opacity: .7; }
+    to   { transform: scale(2.4); opacity: 0; }
+  }
+  @keyframes nh-wobble {
+    0%   { transform: rotate(0); }
+    25%  { transform: rotate(-14deg); }
+    55%  { transform: rotate(9deg); }
+    80%  { transform: rotate(-4deg); }
+    100% { transform: rotate(0); }
+  }
+  @keyframes nh-swatch-pop {
+    0%   { transform: scale(.8); }
+    55%  { transform: scale(1.2); }
+    100% { transform: scale(1); }
+  }
+
+  /* ---------- Hero entrance (pure CSS, so it also plays without JS) ----------
+     "backwards" = the hidden first frame applies during the delay, and nothing is
+     held afterwards, so hover/press transforms on the buttons keep working. */
+  .hero .eyebrow,
+  .hero h1,
+  .hero p,
+  .hero-actions .btn,
+  .room-hero .crumbs,
+  .room-hero h1,
+  .room-hero p,
+  .room-hero .chips {
+    animation: nh-rise .95s var(--ease-out) backwards;
+  }
+  .hero .eyebrow                   { animation-delay: 80ms; }
+  .hero h1                         { animation-delay: 200ms; }
+  .hero p                          { animation-delay: 360ms; }
+  .hero-actions .btn:nth-child(1)  { animation-delay: 520ms; }
+  .hero-actions .btn:nth-child(2)  { animation-delay: 620ms; }
+
+  .room-hero .crumbs { animation-delay: 60ms; }
+  .room-hero h1      { animation-delay: 160ms; }
+  .room-hero p       { animation-delay: 280ms; }
+  .room-hero .chips  { animation-delay: 400ms; }
+
+  .pdp__media { animation: nh-fade .9s var(--ease-out) backwards; }   /* opacity only: keeps the sticky image safe */
+
+  /* Ambient light drift: slow, large, transform-only */
+  .hero::before { animation: nh-drift-a 24s ease-in-out infinite alternate; will-change: transform; }
+  .hero::after  { animation: nh-drift-b 31s ease-in-out infinite alternate; will-change: transform; }
+
+  /* ---------- Scroll reveals ----------
+     animations.js adds .reveal (hidden), then .is-visible when the element
+     enters the viewport, then removes both classes when the animation ends
+     so the element's own hover styles take over cleanly.
+     Keep this block ABOVE the hover rules below (same specificity, source order wins). */
+  .reveal { opacity: 0; }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+    animation: nh-reveal .85s var(--ease-out) backwards;
+    animation-delay: calc(var(--i, 0) * 80ms);
+  }
+
+  /* ---------- Room cards ---------- */
+  .room-card {
+    transition: transform .55s var(--ease-out), box-shadow .55s var(--ease-out);
+  }
+  .room-card:is(:hover, :focus-visible) {
+    transform: translate3d(0, -6px, 0);
+    box-shadow: 0 24px 40px -20px color-mix(in srgb, var(--ink) 50%, transparent);   /* paint-only, 4 cards */
+  }
+  .room-card__img { transition: transform 1.1s var(--ease-out); }
+  .room-card:is(:hover, :focus-visible) .room-card__img { transform: scale(1.09); }
+
+  .room-card__cta {
+    transition: transform .45s var(--ease-spring), background-color .3s ease,
+                color .3s ease, box-shadow .4s var(--ease-out);
+  }
+  .room-card__cta span { display: inline-block; transition: transform .45s var(--ease-spring); }
+  .room-card:is(:hover, :focus-visible) .room-card__cta {
+    transform: translate3d(6px, 0, 0);
+    background: var(--accent);
+    color: var(--accent-ink);
+    box-shadow:
+      0 0 0 5px color-mix(in srgb, var(--accent) 24%, transparent),
+      0 12px 28px -8px color-mix(in srgb, var(--accent) 75%, transparent);
+  }
+  .room-card:is(:hover, :focus-visible) .room-card__cta span { transform: translate3d(8px, 0, 0); }
+
+  /* ---------- Product cards ---------- */
+  .pcard { transition: transform .45s var(--ease-out); }
+  .pcard:is(:hover, :focus-visible) { transform: translate3d(0, -5px, 0); }
+
+  .pcard__media { transition: box-shadow .45s var(--ease-out); }
+  .pcard:is(:hover, :focus-visible) .pcard__media {
+    box-shadow: 0 20px 34px -18px color-mix(in srgb, var(--ink) 42%, transparent);   /* paint-only on hover */
+  }
+  .pcard__media img { transition: transform .9s var(--ease-out); }
+  .pcard:is(:hover, :focus-visible) .pcard__media img { transform: scale(1.08); }
+
+  .pcard__placeholder { transition: transform .6s var(--ease-out); }
+  .pcard:is(:hover, :focus-visible) .pcard__placeholder { transform: scale(1.07); }
+
+  /* Colour dots: the row pops in sequence when the card is hovered/focused,
+     and the dot under the pointer pops further. */
+  .swatch { transition: transform .38s var(--ease-spring), box-shadow .25s ease; }
+  .pcard:is(:hover, :focus-visible) .swatch { transform: scale(1.22); }
+  .pcard:is(:hover, :focus-visible) .swatch:nth-child(2) { transition-delay: 40ms; }
+  .pcard:is(:hover, :focus-visible) .swatch:nth-child(3) { transition-delay: 80ms; }
+  .pcard:is(:hover, :focus-visible) .swatch:nth-child(4) { transition-delay: 120ms; }
+  .pcard:is(:hover, :focus-visible) .swatch:hover {
+    transform: scale(1.65);
+    transition-delay: 0ms;
+    position: relative; z-index: 1;
+    box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--accent);
+  }
+
+  /* Product page finish swatch: a small pop when it becomes the selected one */
+  .finish__opt input:checked + .finish__dot { animation: nh-swatch-pop .45s var(--ease-spring); }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    transition: transform .22s var(--ease-out), background-color .2s ease, color .2s ease,
+                border-color .2s ease, box-shadow .3s var(--ease-out);
+  }
+  .btn:not([disabled]):is(:hover, :focus-visible) {
+    transform: translate3d(0, -2px, 0);
+    box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--ink) 55%, transparent);
+  }
+  .pdp__cta:not([disabled]):is(:hover, :focus-visible),
+  .auth-btn:is(:hover, :focus-visible),
+  .summary__cta:not([disabled]):is(:hover, :focus-visible),
+  .bag-go:is(:hover, :focus-visible) {
+    box-shadow: 0 12px 26px -10px color-mix(in srgb, var(--accent) 80%, transparent);
+  }
+  .btn:not([disabled]):active {
+    transform: translate3d(0, 1px, 0) scale(.965);
+    box-shadow: none;
+    transition-duration: .08s;
+  }
+
+  /* ---------- Cart badge: bump + ring + icon wobble (class set by animations.js) ---------- */
+  .bag-count.is-bump { animation: nh-bump .6s var(--ease-spring); }
+  .bag-count.is-bump::after {
+    content: ''; position: absolute; inset: -2px;
+    border-radius: inherit; border: 2px solid var(--accent);
+    pointer-events: none;
+    animation: nh-ring .7s var(--ease-out) forwards;
+  }
+  .bag-btn.is-bump svg { animation: nh-wobble .6s ease; transform-origin: 50% 25%; }
+}
+
+/* ---------- Reduced motion: no ambient drift, nothing hidden, nothing moving ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .reveal.is-visible { opacity: 1 !important; transform: none !important; animation: none !important; }
+  .hero::before, .hero::after { animation: none; }
+}

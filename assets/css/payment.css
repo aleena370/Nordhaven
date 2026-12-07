@@ -1,0 +1,76 @@
+/* =====================================================================
+   NORDHAVEN - assets/css/payment.css
+   Payment method picker + card panel on checkout.php.
+   Load after bag.css. Uses only your tokens (--bg --surface --ink --ink-soft
+   --line --accent --radius-sm).
+   ===================================================================== */
+
+/* ---------- Method options ---------- */
+.pay-options { border: 0; margin: 0 0 1rem; padding: 0; display: grid; gap: .75rem; }
+
+.pay-opt {
+  position: relative;
+  display: flex; align-items: flex-start; gap: .95rem;
+  padding: 1rem 1.1rem;
+  border: 1.5px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--surface); cursor: pointer;
+  transition: border-color .2s ease, background-color .2s ease, box-shadow .25s ease;
+}
+.pay-opt:hover { border-color: color-mix(in srgb, var(--ink) 35%, var(--line)); }
+.pay-opt:has(input:checked) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+/* the real radio covers the whole card (clickable, keyboard focusable) but stays invisible */
+.pay-opt input {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  margin: 0; opacity: 0; cursor: pointer;
+}
+.pay-opt__radio {
+  flex: none; width: 20px; height: 20px; margin-top: 2px;
+  display: grid; place-items: center;
+  border: 2px solid var(--ink-soft); border-radius: 50%;
+  transition: border-color .2s ease;
+}
+.pay-opt__radio::after {
+  content: ''; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--accent);
+  transform: scale(0);
+  transition: transform .28s cubic-bezier(.34, 1.56, .64, 1);
+}
+.pay-opt input:checked + .pay-opt__radio { border-color: var(--accent); }
+.pay-opt input:checked + .pay-opt__radio::after { transform: scale(1); }
+.pay-opt input:focus-visible + .pay-opt__radio { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+.pay-opt__body { display: grid; gap: .15rem; }
+.pay-opt__body strong { font-size: .98rem; }
+.pay-opt__body small { color: var(--ink-soft); font-size: .85rem; line-height: 1.45; }
+
+/* ---------- Card panel ----------
+   Without JavaScript the panel is simply visible (open) and the server only checks
+   the card fields when "card" is chosen. payment.js adds .pay-js, which turns on the
+   smooth open/close (grid row 0fr -> 1fr animates height without measuring anything). */
+.card-panel { display: grid; grid-template-rows: 1fr; margin-bottom: 1rem; }
+.card-panel__inner { min-height: 0; overflow: hidden; }
+.card-panel__content { padding: 4px 4px 0; }       /* room for focus rings inside the clipped area */
+.card-panel .pay-note { margin-bottom: 1rem; }
+
+.pay-js .card-panel {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-bottom: 0;
+  transition: grid-template-rows .42s cubic-bezier(.22, .8, .24, 1),
+              opacity .3s ease,
+              margin-bottom .42s cubic-bezier(.22, .8, .24, 1);
+}
+.pay-js .card-panel.is-open { grid-template-rows: 1fr; opacity: 1; margin-bottom: 1rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pay-js .card-panel,
+  .pay-opt, .pay-opt__radio, .pay-opt__radio::after { transition: none; }
+}
+
+/* no open/close animation while payment.js sets the initial state on page load */
+.pay-init .card-panel { transition: none !important; }

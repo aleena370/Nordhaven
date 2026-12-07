@@ -1,0 +1,3 @@
+# NORDHAVEN: nothing in storage/ (mail.log contains reset links) may be served by the web server.
+# Apache 2.4 (XAMPP default)
+Require all denied

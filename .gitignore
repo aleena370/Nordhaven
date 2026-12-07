@@ -1,0 +1,15 @@
+# Sensitive configuration files (SMTP & database credentials)
+config/mail.php
+config/db.php
+
+# Logs and runtime storage
+storage/mail.log
+logs/
+
+# Composer dependencies (if installed later)
+vendor/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/

@@ -1,0 +1,129 @@
+/* =====================================================================
+   NORDHAVEN - assets/css/auth.css
+   Login / register forms and the account links in the header.
+   Loaded globally from header.php. Uses ONLY variables from style.css
+   (--bg, --surface, --ink, --ink-soft, --line, --accent, --accent-ink,
+   --out-bg, --out-fg, --radius, --radius-sm, --shadow, --font).
+   ===================================================================== */
+
+/* ---------- Header account links ---------- */
+.account-nav {
+  display: flex; align-items: center; gap: 1.1rem;
+  font-size: .9rem; font-weight: 500; margin-left: auto;
+}
+.account-nav a { padding: .4rem 0; border-bottom: 2px solid transparent; transition: border-color .15s ease; }
+.account-nav a:hover { border-color: var(--ink); }
+.account-name {
+  max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--ink-soft);
+}
+.account-logout { margin: 0; }
+.nav-link-btn {
+  padding: .4rem 0; border: 0; border-bottom: 2px solid transparent; background: none; cursor: pointer;
+  font: 500 .9rem var(--font); color: var(--ink);
+  transition: border-color .15s ease;
+}
+.nav-link-btn:hover { border-color: var(--ink); }
+
+/* ---------- Auth pages ---------- */
+.auth-wrap {
+  display: flex; justify-content: center;
+  padding: clamp(2.5rem, 7vw, 5rem) 1.25rem;
+}
+.auth-card {
+  width: 100%; max-width: 440px;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+}
+.auth-card h1 { font-size: clamp(1.7rem, 4vw, 2.1rem); margin-bottom: .4rem; }
+.auth-lead { color: var(--ink-soft); margin-bottom: 1.75rem; }
+
+.auth-error {
+  margin-bottom: 1.25rem; padding: .8rem 1rem;
+  border-radius: var(--radius-sm); background: var(--out-bg); color: var(--out-fg);
+  font-size: .92rem;
+}
+
+.afield { margin-bottom: 1.1rem; }
+.afield label { display: block; margin-bottom: .35rem; font-size: .85rem; font-weight: 600; }
+.afield input {
+  width: 100%; padding: .85rem .95rem;
+  font: 500 1rem var(--font); color: var(--ink);
+  border: 1.5px solid var(--line); border-radius: var(--radius-sm); background: var(--bg);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.afield input:focus {
+  outline: none; border-color: var(--accent); background: var(--surface);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.afield.has-error input { border-color: var(--out-fg); }
+.afield__hint { margin-top: .35rem; font-size: .8rem; color: var(--ink-soft); }
+.afield__err  { margin-top: .35rem; font-size: .82rem; color: var(--out-fg); }
+
+.auth-btn {
+  width: 100%; justify-content: center; margin-top: .5rem; padding-block: 1rem;
+  background: var(--accent); border-color: var(--accent); color: var(--accent-ink);
+}
+.auth-btn:hover { background: var(--ink); border-color: var(--ink); }
+
+.auth-alt { margin-top: 1.5rem; text-align: center; font-size: .92rem; color: var(--ink-soft); }
+.auth-alt a { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.auth-alt a:hover { color: var(--accent); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 760px) {
+  .account-name { display: none; }         /* keep the header tidy on phones */
+  .account-nav { gap: .8rem; }
+}
+
+/* ---------- Password recovery additions ---------- */
+.afield__row {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+  margin-bottom: .35rem;
+}
+.afield__row label { margin-bottom: 0; }
+.auth-forgot {
+  font-size: .82rem; color: var(--ink-soft);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.auth-forgot:hover { color: var(--accent); }
+
+.auth-error a { margin-left: .25rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+.auth-notice {
+  margin-bottom: 1.25rem; padding: .8rem 1rem;
+  border-radius: var(--radius-sm); background: var(--ok-bg); color: var(--ok-fg);
+  font-size: .92rem;
+}
+/* local-development box on forgot_password.php (only rendered when APP_DEBUG and MAIL_DRIVER 'log') */
+.auth-card,
+.auth-devbox {
+  min-width: 0;
+}
+
+.auth-devbox {
+  margin: 1.25rem 0 0;
+  padding: .9rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--low-bg, #fef7e0);
+  color: var(--low-fg, #5c4500);
+  font-size: .85rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.auth-devbox a {
+  display: block;
+  margin-top: .4rem;
+  max-width: 100%;
+  font-weight: 600;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+.auth-devbox code {
+  font-size: .85em;
+}
